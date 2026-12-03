@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="cs">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Výpočet průměru – TypeScript aplikace</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f4f6f8;
+      color: #1f2933;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    [hidden] { display: none !important; }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 44px 24px 70px;
+    }
+
+    .intro {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #1f2933;
+      font-size: 42px;
+      line-height: 1.2;
+    }
+
+    .intro > p {
+      margin: 0;
+      color: #64748b;
+      font-size: 16px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+
+    .panel {
+      border: 1px solid #dfe3e8;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 28px;
+      box-shadow: 0 4px 12px rgba(31, 41, 51, 0.06);
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      color: #1f2933;
+      font-size: 20px;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      color: #1f2933;
+      font-size: 16px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      align-items: end;
+      gap: 12px;
+    }
+
+    .number-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 9px 11px;
+      color: #1f2933;
+    }
+
+    input { margin-bottom: 0; }
+    input::placeholder { color: #94a3b8; }
+    input:focus, select:focus {
+      border-color: #2563eb;
+      outline: 3px solid #dbeafe;
+    }
+
+    .button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 6px;
+      padding: 11px 14px;
+      font-weight: 600;
+    }
+
+    .primary {
+      width: 100%;
+      min-width: 170px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: end;
+      margin: 0;
+      padding: 0 14px;
+      line-height: 40px;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .primary:hover { background: #1d4ed8; }
+
+    .secondary {
+      background: #eef2f6;
+      color: #374151;
+      white-space: nowrap;
+    }
+
+    .secondary:hover { background: #e2e8f0; }
+
+    .status {
+      min-height: 38px;
+      margin: 14px 0 0;
+      border-radius: 6px;
+      background: #eff6ff;
+      padding: 11px;
+      color: #1e40af;
+      font-size: 14px;
+    }
+
+    .reference {
+      display: none;
+    }
+
+    dl { margin: 0; }
+    dl > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #eef0f2;
+      padding: 8px 0;
+      font-size: 14px;
+    }
+    dt { font-weight: 600; }
+    dd { margin: 0; color: #64748b; }
+
+    .results-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .results-toolbar h2 { margin-bottom: 4px; }
+    .counter { margin: 0; color: #64748b; font-size: 14px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .sort-control { display: grid; gap: 4px; }
+    .sort-control label { color: #64748b; font-size: 12px; }
+    .sort-control select { width: 180px; padding: 7px 10px; font-size: 14px; }
+
+    .empty-state {
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 64px 12px;
+      text-align: center;
+      color: #94a3b8;
+    }
+
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      border-bottom: 1px solid #dfe3e8;
+      background: #f1f5f9;
+      padding: 10px;
+      color: #64748b;
+      text-align: left;
+    }
+    td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 11px 10px;
+      white-space: nowrap;
+    }
+    td:nth-child(5) {
+      color: #1e40af;
+      font-weight: 700;
+    }
+    tbody tr:hover { background: #eff6ff; }
+
+    .footnote {
+      margin: 24px 0 0;
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .primary { width: 100%; }
+    }
+
+    @media (max-width: 560px) {
+      .page { padding: 24px 12px 44px; }
+      .panel { padding: 20px; }
+      h1 { font-size: 34px; }
+      form { grid-template-columns: 1fr; }
+      .primary { min-width: 0; }
+      .results-toolbar { gap: 16px; }
+    }
+  </style>
+  <!-- Po doplnění app.ts přeložte TypeScript; výsledný app.js načte stránka zde. -->
+  <script src="./dist/app.js" defer></script>
+</head>
+
+<body>
+  <main class="page">
+    <header class="intro">
+      <h1>Výpočet průměru</h1>
+      <p>Zadejte tři čísla a vypočítejte jejich aritmetický průměr.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel input-panel" aria-labelledby="form-heading">
+        <h2 id="form-heading">Nový záznam</h2>
+        <form id="prumer-form">
+          <div class="number-field">
+            <label for="prvni-cislo">První číslo</label>
+            <input id="prvni-cislo" name="prvni-cislo" type="number" step="any" placeholder="Např. 10" autofocus required>
+          </div>
+
+          <div class="number-field">
+            <label for="druhe-cislo">Druhé číslo</label>
+            <input id="druhe-cislo" name="druhe-cislo" type="number" step="any" placeholder="Např. 20" required>
+          </div>
+
+          <div class="number-field">
+            <label for="treti-cislo">Třetí číslo</label>
+            <input id="treti-cislo" name="treti-cislo" type="number" step="any" placeholder="Např. 30" required>
+          </div>
+
+          <button type="submit" class="button primary">Vypočítat průměr</button>
+        </form>
+        <p id="stav" class="status" role="status" aria-live="polite">Zadejte všechna tři čísla.</p>
+        <div class="reference">
+          <h3>Jak se průměr vypočítá</h3>
+          <dl>
+            <div>
+              <dt>Vzorec</dt>
+              <dd>(a + b + c) / 3</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-heading">
+        <div class="results-toolbar">
+          <div>
+            <h2 id="results-heading">Uložené výsledky</h2>
+            <p id="pocet" class="counter">0 záznamů</p>
+          </div>
+          <div class="actions">
+            <div class="sort-control">
+              <label for="razeni">Seřadit podle</label>
+              <select name="razeni" id="razeni">
+                <option value="nejnizsi-prumer">Průměr ↑</option>
+                <option value="nejvyssi-prumer">Průměr ↓</option>
+                <option value="posledni">Nejnovější</option>
+              </select>
+            </div>
+            <button id="vymazat" type="button" class="button secondary">Vymazat vše</button>
+          </div>
+        </div>
+
+        <p id="prazdne" class="empty-state">Zatím nejsou uloženy žádné výsledky.</p>
+        <div class="table-scroll">
+          <table id="tabulka">
+            <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">1. číslo</th>
+              <th scope="col">2. číslo</th>
+              <th scope="col">3. číslo</th>
+              <th scope="col">Průměr</th>
+            </tr>
+            </thead>
+            <tbody id="radky">
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+
+</html>
