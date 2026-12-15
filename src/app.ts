@@ -8,6 +8,7 @@ interface ZaznamPrumeru {
   poradi: number;
 }
 const zaznamy: ZaznamPrumeru[] = [];
+let dalsiPoradi = 1;
 function vypocitejPrumer(prvniCislo: number, druheCislo: number, tretiCislo: number): number {
   return (prvniCislo + druheCislo + tretiCislo) / 3;
 }
@@ -43,10 +44,10 @@ function vykresliTabulku(): void {
   seradZaznamy();
   radky.replaceChildren();
 
-  zaznamy.forEach((zaznam: ZaznamPrumeru, index: number) => {
+  zaznamy.forEach((zaznam: ZaznamPrumeru) => {
     const tr = document.createElement("tr");
     const hodnoty: string[] = [
-      String(index + 1),
+      String(zaznam.poradi + "."),
       zaznam.prvniCislo.toLocaleString("cs-CZ"),
       zaznam.druheCislo.toLocaleString("cs-CZ"),
       zaznam.tretiCislo.toLocaleString("cs-CZ"),
@@ -89,7 +90,7 @@ formular.addEventListener("submit", (udalost: SubmitEvent): void => {
     druheCislo,
     tretiCislo,
     prumer: vypocitejPrumer(prvniCislo, druheCislo, tretiCislo),
-    poradi: zaznamy.length
+    poradi: dalsiPoradi++
   };
   zaznamy.push(zaznam);
   vykresliTabulku();

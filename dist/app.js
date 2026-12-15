@@ -1,5 +1,6 @@
 "use strict";
 const zaznamy = [];
+let dalsiPoradi = 1;
 function vypocitejPrumer(prvniCislo, druheCislo, tretiCislo) {
     return (prvniCislo + druheCislo + tretiCislo) / 3;
 }
@@ -15,8 +16,7 @@ const pocet = document.querySelector("#pocet");
 const stav = document.querySelector("#stav");
 const vymazat = document.querySelector("#vymazat");
 if (!formular || !prvniCisloInput || !druheCisloInput || !tretiCisloInput ||
-    !razeniInput || !radky || !tabulka || !prazdne ||
-    !pocet || !stav || !vymazat) {
+    !razeniInput || !radky || !tabulka || !prazdne || !pocet || !stav || !vymazat) {
     throw new Error("V HTML chybí některý požadovaný prvek.");
 }
 function seradZaznamy() {
@@ -34,10 +34,10 @@ function seradZaznamy() {
 function vykresliTabulku() {
     seradZaznamy();
     radky.replaceChildren();
-    zaznamy.forEach((zaznam, index) => {
+    zaznamy.forEach((zaznam) => {
         const tr = document.createElement("tr");
         const hodnoty = [
-            String(index + 1),
+            String(zaznam.poradi + "."),
             zaznam.prvniCislo.toLocaleString("cs-CZ"),
             zaznam.druheCislo.toLocaleString("cs-CZ"),
             zaznam.tretiCislo.toLocaleString("cs-CZ"),
@@ -52,17 +52,22 @@ function vykresliTabulku() {
     });
     const n = zaznamy.length;
     pocet.textContent = `${n} ${n === 1 ? "záznam" : n >= 2 && n <= 4 ? "záznamy" : "záznamů"}`;
-    tabulka.hidden = n === 0;
-    prazdne.hidden = n !== 0;
+    if (n === 0) {
+        tabulka.hidden = true;
+        prazdne.hidden = false;
+    }
+    else {
+        tabulka.hidden = false;
+        prazdne.hidden = true;
+    }
 }
 formular.addEventListener("submit", (udalost) => {
     udalost.preventDefault();
     const prvniCislo = prvniCisloInput.valueAsNumber;
     const druheCislo = druheCisloInput.valueAsNumber;
     const tretiCislo = tretiCisloInput.valueAsNumber;
-    if (!formular.checkValidity() || !Number.isFinite(prvniCislo) ||
-        !Number.isFinite(druheCislo) || !Number.isFinite(tretiCislo)) {
-        stav.textContent = "Zadejte všechna tři čísla.";
+    if (!formular.checkValidity() || !Number.isFinite(prvniCislo) || !Number.isFinite(druheCislo) || !Number.isFinite(tretiCislo)) {
+        stav.textContent = "Zadejte všechna tři čísla pro výpočet průměru.";
         return;
     }
     const zaznam = {
@@ -70,7 +75,7 @@ formular.addEventListener("submit", (udalost) => {
         druheCislo,
         tretiCislo,
         prumer: vypocitejPrumer(prvniCislo, druheCislo, tretiCislo),
-        poradi: zaznamy.length
+        poradi: dalsiPoradi++
     };
     zaznamy.push(zaznam);
     vykresliTabulku();
