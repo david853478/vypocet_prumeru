@@ -87,6 +87,7 @@ razeniInput.addEventListener("change", () => {
 });
 vymazat.addEventListener("click", () => {
     zaznamy.length = 0;
+    dalsiPoradi = 1;
     vykresliTabulku();
     stav.textContent = "Všechny záznamy byly vymazány.";
 });
