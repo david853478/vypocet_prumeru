@@ -25,8 +25,7 @@ const stav = document.querySelector("#stav") as HTMLParagraphElement;
 const vymazat = document.querySelector("#vymazat") as HTMLButtonElement;
 
 if (!formular || !prvniCisloInput || !druheCisloInput || !tretiCisloInput ||
-  !razeniInput || !radky || !tabulka || !prazdne ||
-  !pocet || !stav || !vymazat) {
+  !razeniInput || !radky || !tabulka || !prazdne || !pocet || !stav || !vymazat) {
   throw new Error("V HTML chybí některý požadovaný prvek.");
 }
 
@@ -65,8 +64,13 @@ function vykresliTabulku(): void {
 
   const n = zaznamy.length;
   pocet.textContent = `${n} ${n === 1 ? "záznam" : n >= 2 && n <= 4 ? "záznamy" : "záznamů"}`;
-  tabulka.hidden = n === 0;
-  prazdne.hidden = n !== 0;
+  if (n === 0) {
+    tabulka.hidden = true;
+    prazdne.hidden = false;
+  } else {
+    tabulka.hidden = false;
+    prazdne.hidden = true;
+  }
 }
 
 formular.addEventListener("submit", (udalost: SubmitEvent): void => {
@@ -75,9 +79,8 @@ formular.addEventListener("submit", (udalost: SubmitEvent): void => {
   const druheCislo = druheCisloInput.valueAsNumber;
   const tretiCislo = tretiCisloInput.valueAsNumber;
 
-  if (!formular.checkValidity() || !Number.isFinite(prvniCislo) ||
-    !Number.isFinite(druheCislo) || !Number.isFinite(tretiCislo)) {
-    stav.textContent = "Zadejte všechna tři čísla.";
+  if (!formular.checkValidity() || !Number.isFinite(prvniCislo) || !Number.isFinite(druheCislo) || !Number.isFinite(tretiCislo)) {
+    stav.textContent = "Zadejte všechna tři čísla pro výpočet průměru.";
     return;
   }
 
